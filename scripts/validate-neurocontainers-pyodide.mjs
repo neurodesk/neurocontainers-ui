@@ -213,9 +213,9 @@ def run_compile_recipe_with_output():
     output = io.StringIO()
     try:
         with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
-            spec = concrete_variant_specs(load_recipe(Path("/recipe")))[0]
+            spec = concrete_variant_specs(load_recipe(Path("/repo/recipes/recipe")))[0]
             compiled = compile_recipe(
-                Path("/recipe"),
+                Path("/repo/recipes/recipe"),
                 architecture=spec["architecture"],
                 variant=spec["variant"],
                 include_dirs=(Path("/repo"),),
@@ -244,8 +244,8 @@ function resetRecipeDirectory(pyodide) {
 import os
 import shutil
 
-shutil.rmtree("/recipe", ignore_errors=True)
-os.makedirs("/recipe", exist_ok=True)
+shutil.rmtree("/repo/recipes/recipe", ignore_errors=True)
+os.makedirs("/repo/recipes/recipe", exist_ok=True)
 `);
 }
 
@@ -286,7 +286,7 @@ function normalizeCapturedOutput(output) {
 
 function validateSingleRecipe(pyodide, pyCompileRecipe, recipeEntry) {
     resetRecipeDirectory(pyodide);
-    copyHostDirectoryToPyodide(pyodide, recipeEntry.dir, "/recipe");
+    copyHostDirectoryToPyodide(pyodide, recipeEntry.dir, "/repo/recipes/recipe");
 
     const recipeDescription = sanitizeRecipeDescription(
         yaml.load(fs.readFileSync(recipeEntry.buildYaml, "utf8")),
@@ -295,7 +295,7 @@ function validateSingleRecipe(pyodide, pyCompileRecipe, recipeEntry) {
         throw new Error("build.yaml did not parse into an object");
     }
 
-    writeFileToPyodide(pyodide, "/recipe/build.yaml", yaml.dump(recipeDescription));
+    writeFileToPyodide(pyodide, "/repo/recipes/recipe/build.yaml", yaml.dump(recipeDescription));
     let wrapped = null;
 
     try {

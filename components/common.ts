@@ -197,6 +197,8 @@ export const CATEGORIES = {
     "molecular imaging": { description: "PET, SPECT, nuclear medicine, and kinetic modeling", color: "#d946ef" },
     "digital pathology": { description: "Whole-slide imaging, histopathology, and dermatopathology tools", color: "#e11d48" },
     "optical imaging": { description: "Dermoscopy, OCT, reflectance confocal, FLIM, and hyperspectral imaging", color: "#0284c7" },
+    "geospatial": { description: "GIS, mapping, remote sensing, and spatial analysis", color: "#65a30d" },
+    "climate data": { description: "Climate, weather, and ecosystem flux data tools", color: "#0369a1" },
     "spine": { description: "Spinal cord analysis", color: "#34d399" },
     "hippocampus": { description: "Hippocampal analysis", color: "#fbbf24" },
     "body": { description: "Body imaging tools", color: "#f472b6" },

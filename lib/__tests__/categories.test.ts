@@ -20,6 +20,10 @@ describe("category registry", () => {
         ]);
     });
 
+    it("accepts geospatial and climate data categories", () => {
+        expect(CategoriesSchema.parse(["geospatial", "climate data"])).toEqual(["geospatial", "climate data"]);
+    });
+
     it("accepts fetal imaging category", () => {
         expect(CategoriesSchema.parse(["fetal imaging"])).toEqual(["fetal imaging"]);
     });

@@ -128,7 +128,7 @@ export const GeistMono = {
 - Uses GitHub API for browsing existing container recipes
 - No authentication required for public repository access
 - Service layer with caching in `lib/github.ts`
-- GitHub workflows: `deploy.yaml` for Pages deployment, `claude.yml` for AI assistance
+- GitHub workflows: `deploy.yaml` for Pages deployment
 
 ## Common Development Commands Reference
 

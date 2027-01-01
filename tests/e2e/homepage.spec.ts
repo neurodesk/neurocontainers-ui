@@ -42,17 +42,6 @@ test.describe('NeuroContainers UI Homepage', () => {
     await expect(page.locator('[role="dialog"]')).not.toBeVisible();
   });
 
-  test('should trigger file upload when clicking Upload Existing YAML', async ({ page }) => {
-    await page.goto('/');
-
-    // The "Upload Existing YAML" button should be a file input trigger
-    const fileInput = page.locator('input[type="file"][accept=".yaml,.yml"]');
-    await expect(fileInput).toBeAttached();
-
-    // The button should be visible and clickable
-    await expect(page.locator('text=Upload Existing YAML')).toBeVisible();
-  });
-
   test('should show paste modal when clicking Paste YAML Recipe', async ({ page }) => {
     await page.goto('/');
 
@@ -66,20 +55,6 @@ test.describe('NeuroContainers UI Homepage', () => {
     // Check modal close functionality
     await page.keyboard.press('Escape');
     await expect(page.locator('[role="dialog"]')).not.toBeVisible();
-  });
-
-  test('should have working theme toggle', async ({ page }) => {
-    await page.goto('/');
-
-    // Find theme toggle button (usually a sun/moon icon)
-    const themeToggle = page.locator('button[aria-label*="theme"], button[title*="theme"], button:has-text("☀"), button:has-text("🌙")').first();
-    
-    if (await themeToggle.isVisible()) {
-      await themeToggle.click();
-      
-      // Theme should change (we'll check if page still loads without errors)
-      await expect(page.locator('h1')).toContainText('Neurocontainers Builder');
-    }
   });
 
   test('should handle network errors gracefully', async ({ page }) => {

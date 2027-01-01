@@ -109,4 +109,71 @@ describe("update policy file restoration", () => {
         expect(prepared.files?.[0].url).toBeUndefined();
         expect(prepared.files?.[0].sha256).toBeUndefined();
     });
+
+    it("does not lift a conditional file directive into top-level files", () => {
+        const recipe = recipeWithFileVersion();
+        const file = recipe.files![0];
+        delete recipe.files;
+        recipe.build.directives.unshift({
+            condition: "arch == 'x86_64'",
+            file,
+        });
+
+        const restored = restoreUpdatePolicyFiles(recipe);
+        expect(restored.files).toBeUndefined();
+        expect(restored.build.directives[0]).toEqual({
+            condition: "arch == 'x86_64'",
+            file,
+        });
+    });
+
+    it("rejects malformed or duplicate catalog domains", () => {
+        const invalidCase = { ...recipeWithFileVersion(), domains: ["NeuroImaging"] };
+        expect(() => validateRecipeDomains(invalidCase)).toThrow("unique lowercase domain IDs");
+
+        const duplicate = { ...recipeWithFileVersion(), domains: ["neuroimaging", "neuroimaging"] };
+        expect(() => validateRecipeDomains(duplicate)).toThrow("unique lowercase domain IDs");
+    });
+
+    it("migrates legacy top-level deploy/tests and strips pure comment lines from run directives recursively", () => {
+        const legacy: ContainerRecipe = {
+            ...recipeWithFileVersion(),
+            deploy: { bins: ["tool-cli"] },
+            tests: [{ name: "deploy check", builtin: "test_deploy.sh" }],
+            build: {
+                kind: "neurodocker",
+                "base-image": "ubuntu:24.04",
+                "pkg-manager": "apt",
+                directives: [
+                    {
+                        run: [
+                            "# pure comment line",
+                            "   # indented comment",
+                            "echo hello # inline comment",
+                            "   ",
+                        ],
+                    },
+                    {
+                        group: [
+                            {
+                                run: ["# nested comment", "ls -la"],
+                            },
+                        ],
+                    },
+                ],
+            },
+        };
+
+        const migrated = migrateLegacyRecipe(legacy);
+        expect(migrated.files).toBeUndefined();
+        expect(migrated.deploy).toBeUndefined();
+        expect(migrated.tests).toBeUndefined();
+        expect(migrated.build.directives).toEqual([
+            { file: legacy.files![0] },
+            { deploy: { bins: ["tool-cli"] } },
+            { test: { name: "deploy check", builtin: "test_deploy.sh" } },
+            { run: ["echo hello # inline comment"] },
+            { group: [{ run: ["ls -la"] }] },
+        ]);
+    });
 });

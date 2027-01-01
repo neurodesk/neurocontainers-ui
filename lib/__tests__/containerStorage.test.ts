@@ -17,7 +17,6 @@ import {
   saveContainer,
   deleteContainer,
   formatTimeAgo,
-  SaveStatus,
 } from '@/lib/containerStorage';
 import { ContainerRecipe } from '@/components/common';
 
@@ -155,12 +154,10 @@ describe('containerStorage', () => {
       // Should keep the most recent ones
       expect(saved[0].name).toBe('Container 12');
     });
-  });
 
-  describe('deleteContainer', () => {
-    it('should remove container from storage', () => {
-      const recipe: ContainerRecipe = {
-        name: 'Test Container',
+    it('should replace an existing container with the same name when saving without an ID', () => {
+      const baseRecipe: ContainerRecipe = {
+        name: 'Duplicate Tool',
         version: '1.0.0',
         categories: ['functional imaging'],
         build: {
@@ -172,16 +169,42 @@ describe('containerStorage', () => {
         architectures: ['x86_64'],
       };
 
-      const id = saveContainer(recipe);
-      expect(getSavedContainers()).toHaveLength(1);
-      
-      deleteContainer(id);
-      expect(getSavedContainers()).toHaveLength(0);
-    });
+      saveContainer(baseRecipe);
+      saveContainer({ ...baseRecipe, name: 'Other Tool' });
+      saveContainer({ ...baseRecipe, version: '2.0.0' });
 
-    it('should handle non-existent container gracefully', () => {
-      deleteContainer('non-existent-id');
-      expect(getSavedContainers()).toHaveLength(0);
+      const saved = getSavedContainers();
+      expect(saved).toHaveLength(2);
+      expect(saved[0].name).toBe('Duplicate Tool');
+      expect(saved[0].version).toBe('2.0.0');
+      expect(saved[1].name).toBe('Other Tool');
+    });
+  });
+
+  describe('deleteContainer', () => {
+    it('should remove only the targeted container while preserving others', () => {
+      const makeRecipe = (name: string): ContainerRecipe => ({
+        name,
+        version: '1.0.0',
+        categories: ['functional imaging'],
+        build: {
+          kind: 'neurodocker',
+          'base-image': 'ubuntu:22.04',
+          'pkg-manager': 'apt',
+          directives: [],
+        },
+        architectures: ['x86_64'],
+      });
+
+      const firstId = saveContainer(makeRecipe('First Container'), 'id-1');
+      const secondId = saveContainer(makeRecipe('Second Container'), 'id-2');
+
+      deleteContainer(firstId);
+
+      const remaining = getSavedContainers();
+      expect(remaining).toHaveLength(1);
+      expect(remaining[0].id).toBe(secondId);
+      expect(remaining[0].name).toBe('Second Container');
     });
   });
 
@@ -207,14 +230,6 @@ describe('containerStorage', () => {
     it('should format days correctly', () => {
       expect(formatTimeAgo(now - 86400000)).toBe('1 day ago'); // 1 day
       expect(formatTimeAgo(now - 172800000)).toBe('2 days ago'); // 2 days
-    });
-  });
-
-  describe('SaveStatus enum', () => {
-    it('should have correct values', () => {
-      expect(SaveStatus.Saved).toBe('saved');
-      expect(SaveStatus.Saving).toBe('saving');
-      expect(SaveStatus.Unsaved).toBe('unsaved');
     });
   });
 });

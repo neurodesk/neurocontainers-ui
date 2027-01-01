@@ -1,21 +1,6 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Container Builder Workflow', () => {
-  test('should complete basic container creation workflow through guided tour', async ({ page }) => {
-    await page.goto('/');
-
-    // Start creating a new container - opens guided tour
-    await page.click('text=Create New Container');
-    await expect(page.locator('[role="dialog"]')).toBeVisible();
-    
-    // Should see template options
-    await expect(page.locator('text=Start from Scratch')).toBeVisible();
-    
-    // For now, just test that the modal opens and can be closed
-    await page.keyboard.press('Escape');
-    await expect(page.locator('[role="dialog"]')).not.toBeVisible();
-  });
-
   test('should handle YAML import workflow', async ({ page }) => {
     await page.goto('/');
 

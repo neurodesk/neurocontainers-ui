@@ -14,19 +14,25 @@ describe("structured readme normalization", () => {
         });
     });
 
-    it("does not throw when optional structured readme fields are missing", () => {
-        expect(() =>
-            convertStructuredReadmeToText(
-                {
-                    description: " Tool description ",
-                    example: " run-tool --help ",
-                    documentation: undefined as unknown as string,
-                    citation: undefined as unknown as string,
-                },
-                "example-tool",
-                "1.0.0"
-            )
-        ).not.toThrow();
+    it("formats structured readme sections with version placeholders and trims optional fields", () => {
+        const readme = convertStructuredReadmeToText(
+            {
+                description: " Tool description ",
+                example: " run-tool --help ",
+                documentation: undefined as unknown as string,
+                citation: "Author et al., 2025",
+            },
+            "example-tool",
+            "1.0.0"
+        );
+
+        expect(readme).toContain("## example-tool/{{ context.version }} ##");
+        expect(readme).toContain("\nTool description\n");
+        expect(readme).toContain("```\nrun-tool --help\n```");
+        expect(readme).toContain("More documentation can be found here: \n");
+        expect(readme).toContain("```\nAuthor et al., 2025\n```");
+        expect(readme).not.toContain("{% raw %}");
+        expect(readme).toContain("To run container outside of this environment: ml example-tool/{{ context.version }}");
     });
 
     it("wraps citation text containing Jinja2 syntax in raw blocks", () => {
